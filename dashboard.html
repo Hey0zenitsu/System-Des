@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FÁBRICA DE CARTÕES | DASHBOARD PRO</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --dark-bg: #0a0a0f;
+        --panel-bg: #121218;
+        --panel-hover: #1a1a24;
+        --primary: #4361ee;
+        --primary-hover: #3a56d4;
+        --success: #2ecc71;
+        --warning: #f39c12;
+        --danger: #e74c3c;
+        --info: #3498db;
+        --purple: #9b59b6;
+        --text: #ffffff;
+        --text-muted: #a0a0b0;
+        --border: #2a2a35;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        --glow: 0 0 15px rgba(67, 97, 238, 0.3);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--dark-bg);
+        color: var(--text);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      /* SIDEBAR AVANÇADO */
+      .sidebar {
+        background: var(--panel-bg);
+        height: 100vh;
+        width: 80px;
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 1000;
+        border-right: 1px solid var(--border);
+        padding: 1.5rem 0;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+      }
+
+      .sidebar:hover {
+        width: 240px;
+      }
+
+      .sidebar:hover .logo-text {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .logo {
+        padding: 0 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 1.5rem;
+      }
+
+      .logo-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--primary), var(--purple));
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+      }
+
+      .logo-text {
+        font-size: 1.25rem;
+        font-weight: 700;
+        background: linear-gradient(to right, var(--primary), var(--purple));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: all 0.4s ease;
+        white-space: nowrap;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        padding: 0.9rem 1.5rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .nav-item:hover {
+        color: var(--text);
+        background: var(--panel-hover);
+      }
+
+      .nav-item.active {
+        color: var(--primary);
+        background: linear-gradient(90deg, rgba(67, 97, 238, 0.1), transparent);
+        border-left: 3px solid var(--primary);
+      }
+
+      .nav-item.active::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 3px;
+        background: var(--primary);
+        box-shadow: var(--glow);
+      }
+
+      .nav-icon {
+        font-size: 1.2rem;
+        width: 24px;
+        flex-shrink: 0;
+        text-align: center;
+      }
+
+      .nav-text {
+        margin-left: 12px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: all 0.3s ease;
+      }
+
+      .sidebar:hover .nav-text {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      /* CONTEÚDO PRINCIPAL */
+      .main-content {
+        margin-left: 80px;
+        padding: 0;
+        min-height: 100vh;
+        transition: margin-left 0.4s ease;
+      }
+
+      .sidebar:hover ~ .main-content {
+        margin-left: 240px;
+      }
+
+      /* HEADER COM GRADIENTE */
+      .top-header {
+        background: linear-gradient(90deg, var(--panel-bg), #151521);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 2rem;
+        position: sticky;
+        top: 0;
+        z-index: 999;
+        backdrop-filter: blur(10px);
+      }
+
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .page-title h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        background: linear-gradient(to right, var(--text), var(--primary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.25rem;
+      }
+
+      .page-title p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      /* CONTROLES */
+      .controls {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .turno-selector {
+        background: var(--panel-hover);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.5rem 1rem;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .turno-selector:hover {
+        border-color: var(--primary);
+        box-shadow: var(--glow);
+      }
+
+      /* KPI DESTAQUES */
+      .kpi-highlights {
+        padding: 1.5rem 2rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .kpi-card {
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .kpi-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--purple));
+        opacity: 0.7;
+      }
+
+      .kpi-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary);
+        box-shadow: var(--shadow), var(--glow);
+      }
+
+      .kpi-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+      }
+
+      .kpi-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+
+      .kpi-trend {
+        font-size: 0.85rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-weight: 600;
+      }
+
+      .trend-up {
+        background: rgba(46, 204, 113, 0.15);
+        color: var(--success);
+      }
+
+      .trend-down {
+        background: rgba(231, 76, 60, 0.15);
+        color: var(--danger);
+      }
+
+      .kpi-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(to right, var(--text), var(--primary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .kpi-label {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* DASHBOARD GRID */
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+        gap: 1.5rem;
+        padding: 0 2rem 2rem;
+      }
+
+      /* CARD AVANÇADO */
+      .dashboard-card {
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.4s ease;
+        position: relative;
+      }
+
+      .dashboard-card:hover {
+        border-color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+      }
+
+      .card-header {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.2);
+      }
+
+      .card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .card-title i {
+        color: var(--primary);
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .action-btn:hover {
+        color: var(--primary);
+        border-color: var(--primary);
+        background: rgba(67, 97, 238, 0.1);
+      }
+
+      .card-body {
+        padding: 1.5rem;
+      }
+
+      /* GRÁFICOS */
+      .chart-container {
+        height: 300px;
+        position: relative;
+      }
+
+      /* TABELAS */
+      .data-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      .data-table th {
+        background: var(--panel-hover);
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 1rem;
+        border-bottom: 2px solid var(--border);
+      }
+
+      .data-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.9rem;
+        transition: all 0.3s;
+      }
+
+      .data-table tr:hover td {
+        background: rgba(67, 97, 238, 0.05);
+      }
+
+      /* PROGRESS BARS STYLISH */
+      .progress-item {
+        margin-bottom: 1.25rem;
+      }
+
+      .progress-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+      }
+
+      .progress-bar-container {
+        height: 8px;
+        background: var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: 4px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .progress-fill::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.3) 50%,
+          transparent 100%
+        );
+        animation: shimmer 2s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      /* MACHINE CARDS */
+      .machine-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+
+      .machine-card {
+        background: var(--panel-hover);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s;
+      }
+
+      .machine-card:hover {
+        border-color: var(--primary);
+        transform: translateY(-2px);
+      }
+
+      .machine-status {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .machine-name {
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+
+      .machine-efficiency {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .status-online {
+        background: var(--success);
+        box-shadow: 0 0 10px var(--success);
+      }
+
+      .status-warning {
+        background: var(--warning);
+        box-shadow: 0 0 10px var(--warning);
+      }
+
+      /* MATERIALS INVENTORY */
+      .material-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .material-item:last-child {
+        border-bottom: none;
+      }
+
+      .material-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .material-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+      }
+
+      .material-stock {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+      }
+
+      .stock-value {
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .stock-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      /* RESPONSIVIDADE */
+      @media (max-width: 1200px) {
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          width: 60px;
+        }
+
+        .main-content {
+          margin-left: 60px;
+        }
+
+        .kpi-highlights {
+          grid-template-columns: 1fr;
+          padding: 1rem;
+        }
+
+        .dashboard-grid {
+          padding: 1rem;
+        }
+
+        .controls {
+          flex-wrap: wrap;
+        }
+      }
+
+      /* ANIMAÇÕES */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.6s ease forwards;
+      }
+
+      .delay-1 {
+        animation-delay: 0.1s;
+      }
+      .delay-2 {
+        animation-delay: 0.2s;
+      }
+      .delay-3 {
+        animation-delay: 0.3s;
+      }
+      .delay-4 {
+        animation-delay: 0.4s;
+      }
+
+      /* SCROLLBAR PERSONALIZADA */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: var(--panel-bg);
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: linear-gradient(var(--primary), var(--purple));
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(var(--primary-hover), #8e44ad);
+      }
+
+      /* LOADING SKELETON */
+      .skeleton {
+        background: linear-gradient(
+          90deg,
+          var(--border) 25%,
+          var(--panel-hover) 50%,
+          var(--border) 75%
+        );
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+        border-radius: 4px;
+      }
+
+      @keyframes loading {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+      /* FILTERS BAR */
+      .filters-bar {
+        background: var(--panel-bg);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 2rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .period-controls {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+      }
+
+      .filter-label {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-right: 0.75rem;
+        white-space: nowrap;
+      }
+
+      /* PERÍODOS RÁPIDOS */
+      .quick-periods {
+        display: flex;
+        align-items: center;
+      }
+
+      .period-buttons {
+        display: flex;
+        gap: 0.5rem;
+        background: var(--panel-hover);
+        padding: 0.25rem;
+        border-radius: 8px;
+      }
+
+      .period-btn {
+        padding: 0.5rem 1rem;
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+      }
+
+      .period-btn:hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .period-btn.active {
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 2px 8px rgba(67, 97, 238, 0.3);
+      }
+
+      /* PERÍODO PERSONALIZADO */
+      .custom-period {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .date-inputs {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .date-field {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .date-field i {
+        position: absolute;
+        left: 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .date-field input {
+        background: var(--panel-hover);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        padding: 0.5rem 0.5rem 0.5rem 2.25rem;
+        font-size: 0.85rem;
+        min-width: 140px;
+      }
+
+      .date-field input:focus {
+        outline: none;
+        border-color: var(--primary);
+      }
+
+      .date-separator {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .apply-btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .apply-btn:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+      }
+
+      /* SELECTOR DE TURNO */
+      .shift-selector {
+        display: flex;
+        align-items: center;
+      }
+
+      .shift-selector select {
+        background: var(--panel-hover);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        padding: 0.5rem 2rem 0.5rem 1rem;
+        font-size: 0.85rem;
+        min-width: 180px;
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8b9c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 1rem;
+      }
+
+      .shift-selector select:focus {
+        outline: none;
+        border-color: var(--primary);
+      }
+
+      /* RESPONSIVO */
+      @media (max-width: 1024px) {
+        .period-controls {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 1rem;
+        }
+
+        .quick-periods,
+        .custom-period,
+        .shift-selector {
+          width: 100%;
+        }
+
+        .quick-periods {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.5rem;
+        }
+
+        .custom-period {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.75rem;
+        }
+
+        .date-inputs {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .shift-selector {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.5rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- SIDEBAR AVANÇADO -->
+    <div class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">
+          <i class="fas fa-industry"></i>
+        </div>
+        <div class="logo-text">CARTPROD</div>
+      </div>
+
+      <a href="#" class="nav-item active">
+        <div class="nav-icon">
+          <i class="fas fa-tachometer-alt"></i>
+        </div>
+        <div class="nav-text">Dashboard</div>
+      </a>
+
+      <a href="ordens.html" class="nav-item">
+        <div class="nav-icon">
+          <i class="fas fa-print"></i>
+        </div>
+        <div class="nav-text">Ordens</div>
+      </a>
+
+      <a href="#" class="nav-item">
+        <div class="nav-icon">
+          <i class="fas fa-chart-bar"></i>
+        </div>
+        <div class="nav-text">Análises</div>
+      </a>
+
+      <a href="#" class="nav-item">
+        <div class="nav-icon">
+          <i class="fas fa-boxes"></i>
+        </div>
+        <div class="nav-text">Estoque</div>
+      </a>
+
+      <a href="#" class="nav-item">
+        <div class="nav-icon">
+          <i class="fas fa-cogs"></i>
+        </div>
+        <div class="nav-text">Máquinas</div>
+      </a>
+
+      <a href="#" class="nav-item">
+        <div class="nav-icon">
+          <i class="fas fa-clipboard-check"></i>
+        </div>
+        <div class="nav-text">Qualidade</div>
+      </a>
+
+      <a href="#" class="nav-item">
+        <div class="nav-icon">
+          <i class="fas fa-sliders-h"></i>
+        </div>
+        <div class="nav-text">Configurações</div>
+      </a>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="main-content">
+      <!-- TOP HEADER -->
+      <header class="top-header">
+        <div class="header-content">
+          <div class="page-title">
+            <h1>Dashboard de Produção</h1>
+            <p>Monitoramento em tempo real • Turno A em operação</p>
+          </div>
+
+          <div class="controls">
+            <div class="turno-selector">
+              <i class="fas fa-calendar"></i>
+              <span>15 Mar 2024</span>
+            </div>
+
+            <button class="turno-selector">
+              <i class="fas fa-sync-alt"></i>
+              Atualizar
+            </button>
+          </div>
+        </div>
+      </header>
+      <div class="filters-bar">
+        <div class="period-controls">
+          <!-- Seletor rápido -->
+          <div class="quick-periods">
+            <span class="filter-label">Período:</span>
+            <div class="period-buttons">
+              <button class="period-btn active" data-period="today">
+                Hoje
+              </button>
+              <button class="period-btn" data-period="week">Semana</button>
+              <button class="period-btn" data-period="month">Mês</button>
+              <button class="period-btn" data-period="quarter">
+                Trimestre
+              </button>
+            </div>
+          </div>
+
+          <!-- Seletor de datas customizadas -->
+          <div class="custom-period">
+            <span class="filter-label">Personalizado:</span>
+            <div class="date-inputs">
+              <div class="date-field">
+                <i class="fas fa-calendar-alt"></i>
+                <input type="date" id="startDate" value="2024-03-01" />
+              </div>
+              <span class="date-separator">até</span>
+              <div class="date-field">
+                <i class="fas fa-calendar-alt"></i>
+                <input type="date" id="endDate" value="2024-03-15" />
+              </div>
+            </div>
+            <button class="apply-btn">
+              <i class="fas fa-check"></i>
+              Aplicar
+            </button>
+          </div>
+
+          <!-- Turno -->
+          <div class="shift-selector">
+            <span class="filter-label">Turno:</span>
+            <select id="shiftSelect">
+              <option value="all">Todos os Turnos</option>
+              <option value="A" selected>Turno A (06:00-14:00)</option>
+              <option value="B">Turno B (14:00-22:00)</option>
+              <option value="C">Turno C (22:00-06:00)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <!-- KPI HIGHLIGHTS -->
+      <section class="kpi-highlights">
+        <div class="kpi-card fade-in">
+          <div class="kpi-header">
+            <div
+              class="kpi-icon"
+              style="background: rgba(67, 97, 238, 0.15); color: var(--primary)"
+            >
+              <i class="fas fa-credit-card"></i>
+            </div>
+            <span class="kpi-trend trend-up">+12.5%</span>
+          </div>
+          <div class="kpi-value">28,450</div>
+          <div class="kpi-label">Produção Total</div>
+          <div class="progress-item mt-3">
+            <div class="progress-label">
+              <span>Meta do Dia</span>
+              <span>28,450 / 30,000</span>
+            </div>
+            <div class="progress-bar-container">
+              <div
+                class="progress-fill"
+                style="background: var(--primary); width: 94.8%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card fade-in delay-1">
+          <div class="kpi-header">
+            <div
+              class="kpi-icon"
+              style="
+                background: rgba(46, 204, 113, 0.15);
+                color: var(--success);
+              "
+            >
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <span class="kpi-trend trend-up">+2.3%</span>
+          </div>
+          <div class="kpi-value">93.2%</div>
+          <div class="kpi-label">Taxa de Aproveitamento</div>
+          <div class="progress-item mt-3">
+            <div class="progress-label">
+              <span>Qualidade</span>
+              <span>93.2% / 95.0%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div
+                class="progress-fill"
+                style="background: var(--success); width: 98.1%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card fade-in delay-2">
+          <div class="kpi-header">
+            <div
+              class="kpi-icon"
+              style="background: rgba(231, 76, 60, 0.15); color: var(--danger)"
+            >
+              <i class="fas fa-times-circle"></i>
+            </div>
+            <span class="kpi-trend trend-down">-5.2%</span>
+          </div>
+          <div class="kpi-value">856</div>
+          <div class="kpi-label">Rejeitos Totais</div>
+          <div class="progress-item mt-3">
+            <div class="progress-label">
+              <span>Tolerância</span>
+              <span>856 / 900</span>
+            </div>
+            <div class="progress-bar-container">
+              <div
+                class="progress-fill"
+                style="background: var(--danger); width: 95.1%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card fade-in delay-3">
+          <div class="kpi-header">
+            <div
+              class="kpi-icon"
+              style="background: rgba(155, 89, 182, 0.15); color: var(--purple)"
+            >
+              <i class="fas fa-bolt"></i>
+            </div>
+            <span class="kpi-trend trend-up">+1.8%</span>
+          </div>
+          <div class="kpi-value">94.7%</div>
+          <div class="kpi-label">Eficiência Geral</div>
+          <div class="progress-item mt-3">
+            <div class="progress-label">
+              <span>Produtividade</span>
+              <span>94.7% / 96.0%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div
+                class="progress-fill"
+                style="background: var(--purple); width: 98.6%"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD GRID -->
+      <section class="dashboard-grid">
+        <!-- TIPOS BANCÁRIOS -->
+        <div class="dashboard-card fade-in">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-landmark"></i>
+              <span>Tipos Bancários</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn"><i class="fas fa-expand"></i></button>
+              <button class="action-btn">
+                <i class="fas fa-download"></i>
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="chartTipos"></canvas>
+            </div>
+            <div class="row mt-3">
+              <div class="col-6">
+                <div class="material-item">
+                  <div class="material-info">
+                    <div
+                      class="material-icon"
+                      style="
+                        background: rgba(67, 97, 238, 0.15);
+                        color: var(--primary);
+                      "
+                    >
+                      <i class="fas fa-id-card"></i>
+                    </div>
+                    <div>
+                      <div style="font-weight: 600">EMVDI</div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted)">
+                        12,480 unidades
+                      </div>
+                    </div>
+                  </div>
+                  <div class="material-stock">
+                    <div class="stock-value">43.8%</div>
+                    <div class="stock-label">da produção</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="material-item">
+                  <div class="material-info">
+                    <div
+                      class="material-icon"
+                      style="
+                        background: rgba(46, 204, 113, 0.15);
+                        color: var(--success);
+                      "
+                    >
+                      <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div>
+                      <div style="font-weight: 600">PAT</div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted)">
+                        8,750 unidades
+                      </div>
+                    </div>
+                  </div>
+                  <div class="material-stock">
+                    <div class="stock-value">30.7%</div>
+                    <div class="stock-label">da produção</div>
+                  </div>
+                </div>
+              </div>
+              <!-- PL -->
+              <div class="col-6">
+                <div class="material-item">
+                  <div class="material-info">
+                    <div
+                      class="material-icon"
+                      style="
+                        background: rgba(243, 156, 18, 0.15);
+                        color: var(--warning);
+                      "
+                    >
+                      <i class="fas fa-money-check-alt"></i>
+                    </div>
+                    <div>
+                      <div style="font-weight: 600">PL</div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted)">
+                        5,220 unidades
+                      </div>
+                    </div>
+                  </div>
+                  <div class="material-stock">
+                    <div class="stock-value">18.3%</div>
+                    <div class="stock-label">da produção</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MF -->
+              <div class="col-6">
+                <div class="material-item">
+                  <div class="material-info">
+                    <div
+                      class="material-icon"
+                      style="
+                        background: rgba(52, 152, 219, 0.15);
+                        color: var(--info);
+                      "
+                    >
+                      <i class="fas fa-university"></i>
+                    </div>
+                    <div>
+                      <div style="font-weight: 600">MF</div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted)">
+                        2,000 unidades
+                      </div>
+                    </div>
+                  </div>
+                  <div class="material-stock">
+                    <div class="stock-value">7.0%</div>
+                    <div class="stock-label">da produção</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APROVEITAMENTO -->
+        <div class="dashboard-card fade-in delay-1">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-chart-pie"></i>
+              <span>Aproveitamento</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn"><i class="fas fa-expand"></i></button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="kpi-card" style="padding: 1rem; border: none">
+                  <div style="display: flex; align-items: center; gap: 1rem">
+                    <div
+                      style="
+                        width: 12px;
+                        height: 12px;
+                        border-radius: 50%;
+                        background: var(--success);
+                      "
+                    ></div>
+                    <div>
+                      <div style="font-size: 1.5rem; font-weight: 700">
+                        26,452
+                      </div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted)">
+                        Cartões Bons
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="kpi-card" style="padding: 1rem; border: none">
+                  <div style="display: flex; align-items: center; gap: 1rem">
+                    <div
+                      style="
+                        width: 12px;
+                        height: 12px;
+                        border-radius: 50%;
+                        background: var(--danger);
+                      "
+                    ></div>
+                    <div>
+                      <div style="font-size: 1.5rem; font-weight: 700">856</div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted)">
+                        Rejeito
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="kpi-card" style="padding: 1rem; border: none">
+                  <div style="display: flex; align-items: center; gap: 1rem">
+                    <div
+                      style="
+                        width: 12px;
+                        height: 12px;
+                        border-radius: 50%;
+                        background: var(--warning);
+                      "
+                    ></div>
+                    <div>
+                      <div style="font-size: 1.5rem; font-weight: 700">342</div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted)">
+                        Reprovados
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="kpi-card" style="padding: 1rem; border: none">
+                  <div style="display: flex; align-items: center; gap: 1rem">
+                    <div
+                      style="
+                        width: 12px;
+                        height: 12px;
+                        border-radius: 50%;
+                        background: var(--info);
+                      "
+                    ></div>
+                    <div>
+                      <div style="font-size: 1.5rem; font-weight: 700">
+                        1,245
+                      </div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted)">
+                        Teste
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-container mt-3">
+              <canvas id="chartAproveitamento"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- DESEMPENHO POR MÁQUINA -->
+        <div class="dashboard-card fade-in delay-2">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-cogs"></i>
+              <span>Desempenho por Máquina</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn"><i class="fas fa-filter"></i></button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="chartMaquinas"></canvas>
+            </div>
+            <div class="machine-grid mt-3">
+              <div class="machine-card">
+                <div class="status-dot status-online"></div>
+                <div class="machine-status">
+                  <div class="machine-name">Offset</div>
+                  <div class="machine-efficiency">96.5% eficiência</div>
+                </div>
+              </div>
+              <div class="machine-card">
+                <div class="status-dot status-warning"></div>
+                <div class="machine-status">
+                  <div class="machine-name">Silk 3</div>
+                  <div class="machine-efficiency">93.5% eficiência</div>
+                </div>
+              </div>
+              <div class="machine-card">
+                <div class="status-dot status-online"></div>
+                <div class="machine-status">
+                  <div class="machine-name">SPS Printer</div>
+                  <div class="machine-efficiency">97.2% eficiência</div>
+                </div>
+              </div>
+              <div class="machine-card">
+                <div class="status-dot status-online"></div>
+                <div class="machine-status">
+                  <div class="machine-name">Montagem</div>
+                  <div class="machine-efficiency">97.8% eficiência</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ITENS REQUISITADOS -->
+        <div class="dashboard-card fade-in delay-3">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-box-open"></i>
+              <span>Consumo de Materiais</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn"><i class="fas fa-plus"></i></button>
+              <button class="action-btn"><i class="fas fa-redo"></i></button>
+            </div>
+          </div>
+          <div class="card-body">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Consumo</th>
+                  <th>Estoque</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div
+                      style="display: flex; align-items: center; gap: 0.75rem"
+                    >
+                      <div
+                        class="material-icon"
+                        style="background: rgba(255, 255, 255, 0.1)"
+                      >
+                        <i class="fas fa-square"></i>
+                      </div>
+                      <div>PVC Branco</div>
+                    </div>
+                  </td>
+                  <td>1,250 un</td>
+                  <td>5,200 un</td>
+                  <td><span style="color: var(--success)">●</span> OK</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div
+                      style="display: flex; align-items: center; gap: 0.75rem"
+                    >
+                      <div
+                        class="material-icon"
+                        style="background: rgba(67, 97, 238, 0.15)"
+                      >
+                        <i class="fas fa-palette"></i>
+                      </div>
+                      <div>PVC Colorido</div>
+                    </div>
+                  </td>
+                  <td>850 un</td>
+                  <td>1,200 un</td>
+                  <td><span style="color: var(--warning)">●</span> Baixo</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div
+                      style="display: flex; align-items: center; gap: 0.75rem"
+                    >
+                      <div
+                        class="material-icon"
+                        style="background: rgba(231, 76, 60, 0.15)"
+                      >
+                        <i class="fas fa-fill-drip"></i>
+                      </div>
+                      <div>Tintas</div>
+                    </div>
+                  </td>
+                  <td>45 L</td>
+                  <td>120 L</td>
+                  <td><span style="color: var(--success)">●</span> OK</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div
+                      style="display: flex; align-items: center; gap: 0.75rem"
+                    >
+                      <div
+                        class="material-icon"
+                        style="background: rgba(243, 156, 18, 0.15)"
+                      >
+                        <i class="fas fa-spray-can"></i>
+                      </div>
+                      <div>Verniz</div>
+                    </div>
+                  </td>
+                  <td>28 L</td>
+                  <td>35 L</td>
+                  <td><span style="color: var(--danger)">●</span> Crítico</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div
+                      style="display: flex; align-items: center; gap: 0.75rem"
+                    >
+                      <div
+                        class="material-icon"
+                        style="background: rgba(52, 152, 219, 0.15)"
+                      >
+                        <i class="fas fa-tissue"></i>
+                      </div>
+                      <div>Panos</div>
+                    </div>
+                  </td>
+                  <td>320 un</td>
+                  <td>850 un</td>
+                  <td><span style="color: var(--success)">●</span> OK</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PRODUÇÃO POR HORA -->
+        <div class="dashboard-card fade-in">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-chart-line"></i>
+              <span>Produção por Hora</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn">
+                <i class="fas fa-calendar"></i>
+              </button>
+              <button class="action-btn">
+                <i class="fas fa-download"></i>
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="chartHora"></canvas>
+            </div>
+            <div class="row mt-3 text-center">
+              <div class="col-4">
+                <div style="font-size: 1.2rem; font-weight: 700">2,200</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted)">
+                  Pico/Hora
+                </div>
+              </div>
+              <div class="col-4">
+                <div style="font-size: 1.2rem; font-weight: 700">1,687</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted)">
+                  Média/Hora
+                </div>
+              </div>
+              <div class="col-4">
+                <div style="font-size: 1.2rem; font-weight: 700">850</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted)">
+                  Mínimo/Hora
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PERDAS POR SETOR -->
+        <div class="dashboard-card fade-in delay-1">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-exclamation-triangle"></i>
+              <span>Análise de Perdas</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn">
+                <i class="fas fa-info-circle"></i>
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="chartPerdas"></canvas>
+            </div>
+            <div class="progress-item mt-3">
+              <div class="progress-label">
+                <span>Offset</span>
+                <span>2.7%</span>
+              </div>
+              <div class="progress-bar-container">
+                <div
+                  class="progress-fill"
+                  style="background: var(--primary); width: 54%"
+                ></div>
+              </div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label">
+                <span>Silk Screen</span>
+                <span>3.8%</span>
+              </div>
+              <div class="progress-bar-container">
+                <div
+                  class="progress-fill"
+                  style="background: var(--danger); width: 76%"
+                ></div>
+              </div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label">
+                <span>Montagem</span>
+                <span>0.8%</span>
+              </div>
+              <div class="progress-bar-container">
+                <div
+                  class="progress-fill"
+                  style="background: var(--success); width: 16%"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      // Configuração de cores
+      const colors = {
+        primary: "#4361ee",
+        success: "#2ecc71",
+        warning: "#f39c12",
+        danger: "#e74c3c",
+        info: "#3498db",
+        purple: "#9b59b6",
+        dark: "#121218",
+      };
+
+      // Gráfico Tipos Bancários (Doughnut)
+      new Chart(document.getElementById("chartTipos").getContext("2d"), {
+        type: "doughnut",
+        data: {
+          labels: ["EMVDI", "PAT", "PL", "MF"],
+          datasets: [
+            {
+              data: [12480, 8750, 5220, 2000],
+              backgroundColor: [
+                colors.primary,
+                colors.success,
+                colors.warning,
+                colors.purple,
+              ],
+              borderWidth: 0,
+              spacing: 3,
+              borderRadius: 10,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "70%",
+          plugins: {
+            legend: {
+              display: false,
+            },
+            tooltip: {
+              backgroundColor: colors.dark,
+              titleColor: "#fff",
+              bodyColor: "#fff",
+              borderColor: colors.primary,
+              borderWidth: 1,
+              cornerRadius: 8,
+            },
+          },
+        },
+      });
+
+      // Gráfico Aproveitamento (Polar Area)
+      new Chart(
+        document.getElementById("chartAproveitamento").getContext("2d"),
+        {
+          type: "polarArea",
+          data: {
+            labels: ["Cartões Bons", "Rejeito", "Reprovados", "Teste"],
+            datasets: [
+              {
+                data: [26452, 856, 342, 1245],
+                backgroundColor: [
+                  colors.success + "80",
+                  colors.danger + "80",
+                  colors.warning + "80",
+                  colors.info + "80",
+                ],
+                borderColor: [
+                  colors.success,
+                  colors.danger,
+                  colors.warning,
+                  colors.info,
+                ],
+                borderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                grid: {
+                  color: "rgba(255, 255, 255, 0.1)",
+                },
+                ticks: {
+                  display: false,
+                },
+              },
+            },
+            plugins: {
+              legend: {
+                display: false,
+              },
+            },
+          },
+        }
+      );
+
+      // Gráfico Máquinas (Bar Horizontal)
+      new Chart(document.getElementById("chartMaquinas").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: [
+            "Offset",
+            "Silk 1",
+            "Silk 2",
+            "Silk 3",
+            "Silk 4",
+            "SPS",
+            "Montagem",
+            "Laminação",
+          ],
+          datasets: [
+            {
+              label: "Eficiência %",
+              data: [96.5, 95.2, 94.8, 93.5, 92.1, 97.2, 97.8, 95.6],
+              backgroundColor: [
+                colors.primary,
+                colors.info,
+                colors.info + "CC",
+                colors.warning,
+                colors.warning + "CC",
+                colors.success,
+                colors.success + "CC",
+                colors.purple,
+              ],
+              borderRadius: 8,
+              borderSkipped: false,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              beginAtZero: false,
+              min: 90,
+              max: 100,
+              grid: {
+                color: "rgba(255, 255, 255, 0.05)",
+              },
+              ticks: {
+                color: "rgba(255, 255, 255, 0.6)",
+              },
+            },
+            y: {
+              grid: {
+                display: false,
+              },
+              ticks: {
+                color: "rgba(255, 255, 255, 0.8)",
+              },
+            },
+          },
+          plugins: {
+            legend: {
+              display: false,
+            },
+          },
+        },
+      });
+
+      // Gráfico Produção por Hora (Line com área)
+      new Chart(document.getElementById("chartHora").getContext("2d"), {
+        type: "line",
+        data: {
+          labels: [
+            "06:00",
+            "07:00",
+            "08:00",
+            "09:00",
+            "10:00",
+            "11:00",
+            "12:00",
+            "13:00",
+          ],
+          datasets: [
+            {
+              label: "Produção",
+              data: [850, 1250, 1800, 2200, 1950, 2100, 1850, 1650],
+              borderColor: colors.primary,
+              backgroundColor: colors.primary + "20",
+              tension: 0.4,
+              fill: true,
+              borderWidth: 3,
+              pointBackgroundColor: colors.primary,
+              pointBorderColor: "#fff",
+              pointBorderWidth: 2,
+              pointRadius: 6,
+              pointHoverRadius: 8,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: "rgba(255, 255, 255, 0.05)",
+              },
+              ticks: {
+                color: "rgba(255, 255, 255, 0.6)",
+              },
+            },
+            x: {
+              grid: {
+                color: "rgba(255, 255, 255, 0.02)",
+              },
+              ticks: {
+                color: "rgba(255, 255, 255, 0.6)",
+              },
+            },
+          },
+          plugins: {
+            legend: {
+              display: false,
+            },
+          },
+        },
+      });
+
+      // Gráfico Perdas (Radar)
+      new Chart(document.getElementById("chartPerdas").getContext("2d"), {
+        type: "radar",
+        data: {
+          labels: [
+            "Offset",
+            "Silk",
+            "SPS",
+            "Montagem",
+            "Laminação",
+            "Corte",
+            "Seleção",
+          ],
+          datasets: [
+            {
+              label: "Taxa de Perda %",
+              data: [2.7, 3.8, 1.2, 0.8, 2.1, 1.5, 0.9],
+              backgroundColor: colors.danger + "30",
+              borderColor: colors.danger,
+              pointBackgroundColor: colors.danger,
+              pointBorderColor: "#fff",
+              pointHoverBackgroundColor: "#fff",
+              pointHoverBorderColor: colors.danger,
+              pointRadius: 5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              angleLines: {
+                color: "rgba(255, 255, 255, 0.1)",
+              },
+              grid: {
+                color: "rgba(255, 255, 255, 0.1)",
+              },
+              pointLabels: {
+                color: "rgba(255, 255, 255, 0.8)",
+              },
+              ticks: {
+                color: "rgba(255, 255, 255, 0.5)",
+                backdropColor: "transparent",
+              },
+              min: 0,
+              max: 5,
+            },
+          },
+          plugins: {
+            legend: {
+              display: false,
+            },
+          },
+        },
+      });
+
+      // Animação de entrada
+      document.addEventListener("DOMContentLoaded", function () {
+        const cards = document.querySelectorAll(".fade-in");
+        cards.forEach((card) => {
+          card.style.opacity = "0";
+        });
+
+        setTimeout(() => {
+          cards.forEach((card) => {
+            card.style.opacity = "1";
+          });
+        }, 100);
+      });
+
+      // Atualização dinâmica dos dados
+      let updateInterval;
+
+      function startLiveUpdates() {
+        updateInterval = setInterval(() => {
+          // Atualizar KPI cards
+          const kpiValues = document.querySelectorAll(".kpi-value");
+          kpiValues.forEach((kpi, index) => {
+            const current = parseFloat(kpi.textContent.replace(/[^0-9.]/g, ""));
+            if (!isNaN(current)) {
+              let change;
+              if (index === 0) {
+                // Produção
+                change = Math.floor(Math.random() * 51); // 0-50
+              } else if (index === 1) {
+                // Aproveitamento
+                change = Math.random() * 0.5 - 0.25; // -0.25 to +0.25
+              } else if (index === 2) {
+                // Rejeitos
+                change = Math.floor(Math.random() * 21) - 10; // -10 to +10
+              } else {
+                // Eficiência
+                change = Math.random() * 0.3 - 0.15; // -0.15 to +0.15
+              }
+
+              const newValue = current + change;
+              if (index === 1 || index === 3) {
+                kpi.textContent = newValue.toFixed(1) + "%";
+              } else {
+                kpi.textContent = Math.max(
+                  0,
+                  Math.round(newValue)
+                ).toLocaleString();
+              }
+            }
+          });
+
+          // Atualizar gráficos levemente
+          const charts = Chart.instances;
+          if (charts.length > 0) {
+            charts.forEach((chart, index) => {
+              if (chart.config.type === "line") {
+                const newData = chart.data.datasets[0].data.map((value) => {
+                  const change = Math.random() * 100 - 50;
+                  return Math.max(0, value + change);
+                });
+                chart.data.datasets[0].data = newData;
+                chart.update("none");
+              }
+            });
+          }
+        }, 5000); // Atualizar a cada 5 segundos
+      }
+
+      // Iniciar atualizações
+      startLiveUpdates();
+
+      // Controle do botão de atualização
+      document
+        .querySelector(".fa-sync-alt")
+        .closest("button")
+        .addEventListener("click", function () {
+          // Resetar todos os dados
+          clearInterval(updateInterval);
+
+          // Mostrar loading
+          this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+          setTimeout(() => {
+            this.innerHTML = '<i class="fas fa-sync-alt"></i> Atualizar';
+            startLiveUpdates();
+          }, 1000);
+        });
+
+      // Hover effects para máquinas
+      const machineCards = document.querySelectorAll(".machine-card");
+      machineCards.forEach((card) => {
+        card.addEventListener("mouseenter", function () {
+          this.style.transform = "translateY(-4px) scale(1.02)";
+        });
+
+        card.addEventListener("mouseleave", function () {
+          this.style.transform = "translateY(0) scale(1)";
+        });
+      });
+
+      // Sidebar interaction
+      const sidebar = document.querySelector(".sidebar");
+      const mainContent = document.querySelector(".main-content");
+
+      sidebar.addEventListener("mouseenter", () => {
+        sidebar.style.width = "240px";
+        mainContent.style.marginLeft = "240px";
+      });
+
+      sidebar.addEventListener("mouseleave", () => {
+        sidebar.style.width = "80px";
+        mainContent.style.marginLeft = "80px";
+      });
+      // Configuração dos filtros de período
+      document.addEventListener("DOMContentLoaded", function () {
+        // Períodos rápidos
+        const periodButtons = document.querySelectorAll(".period-btn");
+        periodButtons.forEach((btn) => {
+          btn.addEventListener("click", function () {
+            // Remove active de todos
+            periodButtons.forEach((b) => b.classList.remove("active"));
+            // Adiciona active ao clicado
+            this.classList.add("active");
+
+            const period = this.dataset.period;
+            updateDateRange(period);
+            loadDashboardData(period);
+          });
+        });
+
+        // Aplicar período personalizado
+        const applyBtn = document.querySelector(".apply-btn");
+        applyBtn.addEventListener("click", function () {
+          const startDate = document.getElementById("startDate").value;
+          const endDate = document.getElementById("endDate").value;
+
+          if (startDate && endDate) {
+            loadCustomPeriodData(startDate, endDate);
+          }
+        });
+
+        // Mudar turno
+        const shiftSelect = document.getElementById("shiftSelect");
+        shiftSelect.addEventListener("change", function () {
+          const shift = this.value;
+          loadDashboardData(getCurrentPeriod(), shift);
+        });
+      });
+
+      // Funções auxiliares
+      function updateDateRange(period) {
+        const today = new Date();
+        const startDateInput = document.getElementById("startDate");
+        const endDateInput = document.getElementById("endDate");
+
+        let startDate, endDate;
+
+        switch (period) {
+          case "today":
+            startDate = endDate = today.toISOString().split("T")[0];
+            break;
+          case "week":
+            startDate = new Date(today.setDate(today.getDate() - 7))
+              .toISOString()
+              .split("T")[0];
+            endDate = new Date().toISOString().split("T")[0];
+            break;
+          case "month":
+            startDate = new Date(today.getFullYear(), today.getMonth(), 1)
+              .toISOString()
+              .split("T")[0];
+            endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+              .toISOString()
+              .split("T")[0];
+            break;
+          case "quarter":
+            const quarter = Math.floor((today.getMonth() + 3) / 3);
+            const quarterStartMonth = (quarter - 1) * 3;
+            startDate = new Date(today.getFullYear(), quarterStartMonth, 1)
+              .toISOString()
+              .split("T")[0];
+            endDate = new Date(today.getFullYear(), quarterStartMonth + 3, 0)
+              .toISOString()
+              .split("T")[0];
+            break;
+        }
+
+        if (startDate && endDate) {
+          startDateInput.value = startDate;
+          endDateInput.value = endDate;
+        }
+      }
+
+      function getCurrentPeriod() {
+        const activeBtn = document.querySelector(".period-btn.active");
+        return activeBtn ? activeBtn.dataset.period : "month";
+      }
+
+      // Simulação de carregamento de dados
+      function loadDashboardData(period, shift = "all") {
+        console.log(`Carregando dados: Período=${period}, Turno=${shift}`);
+
+        // Aqui você faria a requisição AJAX para buscar os dados
+        // Exemplo simplificado:
+        fetch(`/api/dashboard?period=${period}&shift=${shift}`)
+          .then((response) => response.json())
+          .then((data) => {
+            updateCharts(data);
+            updateKPIs(data);
+          })
+          .catch((error) => console.error("Erro:", error));
+      }
+
+      function loadCustomPeriodData(startDate, endDate) {
+        console.log(`Período personalizado: ${startDate} até ${endDate}`);
+        // Implementar requisição para período customizado
+      }
+    </script>
+  </body>
+</html>

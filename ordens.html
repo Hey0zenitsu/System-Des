@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CARTPROD | Gestão de Ordens com Itens</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --dark-bg: #0a0a0f;
+        --panel-bg: #121218;
+        --panel-hover: #1a1a24;
+        --primary: #4361ee;
+        --primary-hover: #3a56d4;
+        --success: #2ecc71;
+        --warning: #f39c12;
+        --danger: #e74c3c;
+        --info: #3498db;
+        --purple: #9b59b6;
+        --text: #ffffff;
+        --text-muted: #a0a0b0;
+        --border: #2a2a35;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--dark-bg);
+        color: var(--text);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        background: var(--panel-bg);
+        height: 100vh;
+        width: 80px;
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 1000;
+        border-right: 1px solid var(--border);
+        padding: 1.5rem 0;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .sidebar:hover {
+        width: 240px;
+      }
+
+      .logo {
+        padding: 0 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 1.5rem;
+      }
+
+      .logo-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--primary), var(--purple));
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+      }
+
+      .logo-text {
+        font-size: 1.25rem;
+        font-weight: 700;
+        background: linear-gradient(to right, var(--primary), var(--purple));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: all 0.4s ease;
+        white-space: nowrap;
+      }
+
+      .sidebar:hover .logo-text {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        padding: 0.9rem 1.5rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: all 0.3s ease;
+      }
+
+      .nav-item:hover {
+        color: var(--text);
+        background: var(--panel-hover);
+      }
+
+      .nav-item.active {
+        color: var(--primary);
+        background: linear-gradient(90deg, rgba(67, 97, 238, 0.1), transparent);
+        border-left: 3px solid var(--primary);
+      }
+
+      .nav-icon {
+        font-size: 1.2rem;
+        width: 24px;
+        flex-shrink: 0;
+        text-align: center;
+      }
+
+      .nav-text {
+        margin-left: 12px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: all 0.3s ease;
+      }
+
+      .sidebar:hover .nav-text {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      /* CONTEÚDO PRINCIPAL */
+      .main-content {
+        margin-left: 80px;
+        padding: 0;
+        min-height: 100vh;
+        transition: margin-left 0.4s ease;
+      }
+
+      .sidebar:hover ~ .main-content {
+        margin-left: 240px;
+      }
+
+      /* HEADER */
+      .top-header {
+        background: var(--panel-bg);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 2rem;
+        position: sticky;
+        top: 0;
+        z-index: 999;
+      }
+
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .page-title h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+
+      .page-title p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      /* BUSCA */
+      .search-section {
+        background: var(--panel-bg);
+        border-bottom: 1px solid var(--border);
+        padding: 1.5rem 2rem;
+      }
+
+      .search-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .search-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .search-label {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+
+      .search-input {
+        background: var(--panel-hover);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.1);
+      }
+
+      .search-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        align-items: center;
+      }
+
+      /* BOTÕES */
+      .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: var(--panel-hover);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--primary);
+      }
+
+      /* CONTEÚDO */
+      .page-content {
+        padding: 2rem;
+      }
+
+      /* CARD DE RESUMO */
+      .summary-card {
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .summary-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+
+      .summary-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .summary-title i {
+        color: var(--primary);
+      }
+
+      .summary-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--panel-hover);
+        border-radius: 12px;
+      }
+
+      .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+      }
+
+      .stat-info {
+        flex: 1;
+      }
+
+      .stat-value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+
+      .stat-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      /* TABELA */
+      .orders-table {
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+      }
+
+      .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .table-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .table-title i {
+        color: var(--primary);
+      }
+
+      .table-container {
+        overflow-x: auto;
+      }
+
+      .data-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      .data-table th {
+        background: var(--panel-hover);
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 1rem;
+        border-bottom: 2px solid var(--border);
+        white-space: nowrap;
+      }
+
+      .data-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.9rem;
+        vertical-align: middle;
+      }
+
+      .data-table tr:hover td {
+        background: rgba(67, 97, 238, 0.05);
+      }
+
+      /* BADGES */
+      .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .badge-success {
+        background: rgba(46, 204, 113, 0.15);
+        color: var(--success);
+      }
+
+      .badge-warning {
+        background: rgba(243, 156, 18, 0.15);
+        color: var(--warning);
+      }
+
+      .badge-danger {
+        background: rgba(231, 76, 60, 0.15);
+        color: var(--danger);
+      }
+
+      .badge-info {
+        background: rgba(52, 152, 219, 0.15);
+        color: var(--info);
+      }
+
+      .badge-primary {
+        background: rgba(67, 97, 238, 0.15);
+        color: var(--primary);
+      }
+
+      /* ITEM CODE */
+      .item-code {
+        font-family: "Courier New", monospace;
+        font-weight: 600;
+        color: var(--primary);
+        background: rgba(67, 97, 238, 0.1);
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        display: inline-block;
+      }
+
+      .order-code {
+        font-family: "Courier New", monospace;
+        font-weight: 600;
+        color: var(--text);
+        background: var(--panel-hover);
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        display: inline-block;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .order-code:hover {
+        background: var(--primary);
+        color: white;
+      }
+
+      /* BARRA DE PROGRESSO */
+      .progress-container {
+        margin-top: 0.5rem;
+      }
+
+      .progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 0.25rem;
+      }
+
+      .progress-bar {
+        height: 8px;
+        background: var(--panel-hover);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.3s ease;
+      }
+
+      .progress-success {
+        background: linear-gradient(90deg, var(--success), #2ecc71cc);
+      }
+
+      .progress-warning {
+        background: linear-gradient(90deg, var(--warning), #f39c12cc);
+      }
+
+      .progress-danger {
+        background: linear-gradient(90deg, var(--danger), #e74c3ccc);
+      }
+
+      .progress-info {
+        background: linear-gradient(90deg, var(--info), #3498dbcc);
+      }
+
+      /* STATUS COM PROGRESSO */
+      .status-with-progress {
+        min-width: 120px;
+      }
+
+      .status-text {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.25rem;
+      }
+
+      /* DESCRIÇÃO DO PRODUTO */
+      .product-description {
+        max-width: 200px;
+        min-width: 150px;
+      }
+
+      .product-name {
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+        line-height: 1.3;
+      }
+
+      .product-details {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        line-height: 1.4;
+      }
+
+      /* ORDENS GERADAS */
+      .ordens-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        min-width: 150px;
+      }
+
+      .ordens-count {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+      }
+
+      /* MODAL */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1001;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      .modal-content {
+        background: var(--panel-bg);
+        border-radius: 16px;
+        width: 90%;
+        max-width: 800px;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .modal-body {
+        padding: 1.5rem;
+      }
+
+      .modal-close {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        font-size: 1.5rem;
+        cursor: pointer;
+      }
+
+      /* PAGINAÇÃO */
+      .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1.5rem;
+        border-top: 1px solid var(--border);
+      }
+
+      .page-btn {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--panel-hover);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .page-btn:hover {
+        border-color: var(--primary);
+      }
+
+      .page-btn.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+      }
+
+      /* RESPONSIVO */
+      @media (max-width: 768px) {
+        .sidebar {
+          width: 60px;
+        }
+
+        .main-content {
+          margin-left: 60px;
+        }
+
+        .page-content {
+          padding: 1rem;
+        }
+
+        .search-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .summary-stats {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ANIMAÇÕES */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.6s ease forwards;
+      }
+
+      /* DESTAQUE PARA PRIORIDADE ALTA */
+      .high-priority {
+        background: linear-gradient(
+          90deg,
+          rgba(67, 97, 238, 0.05),
+          transparent
+        );
+        border-left: 3px solid var(--primary);
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">
+          <i class="fas fa-industry"></i>
+        </div>
+        <div class="logo-text">CARTPROD</div>
+      </div>
+
+      <a href="dashboard.html" class="nav-item">
+        <div class="nav-icon">
+          <i class="fas fa-tachometer-alt"></i>
+        </div>
+        <div class="nav-text">Dashboard</div>
+      </a>
+
+      <a href="ordens.html" class="nav-item active">
+        <div class="nav-icon">
+          <i class="fas fa-clipboard-list"></i>
+        </div>
+        <div class="nav-text">Ordens</div>
+      </a>
+
+      <a href="itens.html" class="nav-item">
+        <div class="nav-icon">
+          <i class="fas fa-box"></i>
+        </div>
+        <div class="nav-text">Itens</div>
+      </a>
+
+      <a href="analises.html" class="nav-item">
+        <div class="nav-icon">
+          <i class="fas fa-chart-bar"></i>
+        </div>
+        <div class="nav-text">Análises</div>
+      </a>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="main-content">
+      <!-- HEADER -->
+      <header class="top-header">
+        <div class="header-content">
+          <div class="page-title">
+            <h1>Gestão de Ordens por Item</h1>
+            <p>Divisão de pedidos em ordens de 12.000 unidades</p>
+          </div>
+
+          <div class="controls">
+            <button class="btn btn-secondary" onclick="novoPedido()">
+              <i class="fas fa-plus"></i>
+              Novo Pedido
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- BUSCA -->
+      <section class="search-section">
+        <div class="search-grid">
+          <div class="search-item">
+            <label class="search-label">Código do Item</label>
+            <input
+              type="text"
+              class="search-input"
+              id="codigoItem"
+              placeholder="Ex: 009562 A/1, 012345 B/2"
+            />
+          </div>
+
+          <div class="search-item">
+            <label class="search-label">Código do Pedido</label>
+            <input
+              type="text"
+              class="search-input"
+              id="codigoPedido"
+              placeholder="Ex: ITU2502051"
+            />
+          </div>
+
+          <div class="search-item">
+            <label class="search-label">Status</label>
+            <select class="search-input" id="statusSelect">
+              <option value="">Todos os Status</option>
+              <option value="em_producao">Em Produção</option>
+              <option value="concluido">Concluído</option>
+              <option value="cancelado">Cancelado</option>
+              <option value="pendente">Pendente</option>
+            </select>
+          </div>
+
+          <div class="search-item">
+            <label class="search-label">Cliente</label>
+            <select class="search-input" id="clienteSelect">
+              <option value="">Todos os Clientes</option>
+              <option value="Itaú">Itaú</option>
+              <option value="Bradesco">Bradesco</option>
+              <option value="Santander">Santander</option>
+              <option value="Banco do Brasil">Banco do Brasil</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="search-actions">
+          <button class="btn btn-secondary" id="btnLimpar">
+            <i class="fas fa-eraser"></i>
+            Limpar
+          </button>
+          <button class="btn btn-primary" id="btnBuscar">
+            <i class="fas fa-search"></i>
+            Buscar
+          </button>
+        </div>
+      </section>
+
+      <!-- CONTEÚDO -->
+      <div class="page-content">
+        <!-- RESUMO -->
+        <div class="summary-card fade-in">
+          <div class="summary-header">
+            <div class="summary-title">
+              <i class="fas fa-chart-pie"></i>
+              <span>Resumo de Pedidos por Item</span>
+            </div>
+            <div class="text-muted" style="font-size: 0.85rem">
+              Máximo por ordem: 12.000 unidades
+            </div>
+          </div>
+
+          <div class="summary-stats">
+            <div class="stat-item">
+              <div
+                class="stat-icon"
+                style="
+                  background: rgba(67, 97, 238, 0.15);
+                  color: var(--primary);
+                "
+              >
+                <i class="fas fa-box"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value">156</div>
+                <div class="stat-label">Itens Cadastrados</div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div
+                class="stat-icon"
+                style="
+                  background: rgba(46, 204, 113, 0.15);
+                  color: var(--success);
+                "
+              >
+                <i class="fas fa-file-invoice"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value">42</div>
+                <div class="stat-label">Pedidos Ativos</div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div
+                class="stat-icon"
+                style="
+                  background: rgba(243, 156, 18, 0.15);
+                  color: var(--warning);
+                "
+              >
+                <i class="fas fa-calculator"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value">1.248</div>
+                <div class="stat-label">Ordens Geradas</div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div
+                class="stat-icon"
+                style="
+                  background: rgba(231, 76, 60, 0.15);
+                  color: var(--danger);
+                "
+              >
+                <i class="fas fa-exclamation-triangle"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value">5</div>
+                <div class="stat-label">Pedidos Críticos</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABELA PRINCIPAL -->
+        <div class="orders-table fade-in">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-list-alt"></i>
+              <span>Pedidos por Item</span>
+            </div>
+            <div>
+              <button class="btn btn-secondary" onclick="exportarDados()">
+                <i class="fas fa-download"></i>
+                Exportar
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Descrição do Produto</th>
+                  <th>Pedido</th>
+                  <th>Quantidade</th>
+                  <th>Ordens Geradas</th>
+                  <th>Status e Progresso</th>
+                  <th>Última Ordem</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaPedidos">
+                <!-- Os dados serão carregados via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <button class="page-btn">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <button class="page-btn">4</button>
+            <button class="page-btn">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE DETALHES DO ITEM -->
+    <div class="modal-overlay" id="modalItem">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 style="font-weight: 600">Detalhes do Item</h3>
+          <button class="modal-close" onclick="fecharModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalItemBody">
+          <!-- Conteúdo será preenchido via JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      // Dados de exemplo otimizados
+      const pedidosData = [
+        {
+          id: 1,
+          codigoItem: "009562 A/1",
+          cliente: "Itaú",
+          tipo: "EMVDI",
+          descricao: "Cartão de Crédito EMVDI Mastercard Gold",
+          descricaoCurta: "Cartão EMVDI Mastercard Gold",
+          especificacoes: "Chip duplo, tarja magnética especial, holograma 3D",
+          codigoPedido: "ITU2502051",
+          quantidade: 500000,
+          quantidadeComExtra: 504000,
+          ordensGeradas: 42,
+          ordensConcluidas: 28,
+          status: "em_producao",
+          progressoPercentual: 66.7,
+          ultimaOrdem: "ITU250028",
+          dataUltimaOrdem: "14/03/2024",
+          ordens: ["ITU250001", "ITU250002", "ITU250041", "ITU250042"],
+          prioridade: "alta",
+          dataEntrega: "30/04/2024",
+          fornecedorChip: "Smartrac",
+        },
+        {
+          id: 2,
+          codigoItem: "008743 B/2",
+          cliente: "Bradesco",
+          tipo: "PAT",
+          descricao: "Cartão PAT Visa Platinum",
+          descricaoCurta: "Cartão PAT Visa Platinum",
+          especificacoes: "Cartão com holograma de segurança, chip contactless",
+          codigoPedido: "BRA2501896",
+          quantidade: 250000,
+          quantidadeComExtra: 251250,
+          ordensGeradas: 21,
+          ordensConcluidas: 21,
+          status: "concluido",
+          progressoPercentual: 100,
+          ultimaOrdem: "BRA250021",
+          dataUltimaOrdem: "10/03/2024",
+          ordens: ["BRA250001", "BRA250021"],
+          prioridade: "normal",
+          dataEntrega: "25/03/2024",
+          fornecedorChip: "Gemalto",
+        },
+        {
+          id: 3,
+          codigoItem: "012345 C/3",
+          cliente: "Santander",
+          tipo: "PL",
+          descricao: "Cartão PL Mastercard Black",
+          descricaoCurta: "Cartão PL Mastercard Black",
+          especificacoes:
+            "Cartão metalizado, chip avançado, segurança biométrica",
+          codigoPedido: "SAN2502043",
+          quantidade: 75000,
+          quantidadeComExtra: 75375,
+          ordensGeradas: 7,
+          ordensConcluidas: 0,
+          status: "pendente",
+          progressoPercentual: 0,
+          ultimaOrdem: null,
+          dataUltimaOrdem: "Aguardando",
+          ordens: ["SAN250001", "SAN250002"],
+          prioridade: "baixa",
+          dataEntrega: "15/05/2024",
+          fornecedorChip: "NXP",
+        },
+        {
+          id: 4,
+          codigoItem: "009876 D/4",
+          cliente: "Banco do Brasil",
+          tipo: "MF",
+          descricao: "Cartão MF Visa Infinite",
+          descricaoCurta: "Cartão MF Visa Infinite",
+          especificacoes: "Cartão premium, chip de última geração, NFC",
+          codigoPedido: "BB2502198",
+          quantidade: 1000000,
+          quantidadeComExtra: 1005000,
+          ordensGeradas: 84,
+          ordensConcluidas: 15,
+          status: "em_producao",
+          progressoPercentual: 17.9,
+          ultimaOrdem: "BB250015",
+          dataUltimaOrdem: "15/03/2024",
+          ordens: ["BB250001", "BB250002", "BB250003"],
+          prioridade: "alta",
+          dataEntrega: "30/06/2024",
+          fornecedorChip: "Infineon",
+        },
+        {
+          id: 5,
+          codigoItem: "011234 E/5",
+          cliente: "Itaú",
+          tipo: "Gold",
+          descricao: "Cartão Itaú Gold Visa",
+          descricaoCurta: "Cartão Itaú Gold Visa",
+          especificacoes: "Cartão padrão, chip básico, design clássico",
+          codigoPedido: "ITU2502150",
+          quantidade: 150000,
+          quantidadeComExtra: 150750,
+          ordensGeradas: 13,
+          ordensConcluidas: 10,
+          status: "em_producao",
+          progressoPercentual: 76.9,
+          ultimaOrdem: "ITU250010",
+          dataUltimaOrdem: "16/03/2024",
+          ordens: ["ITU250001", "ITU250010", "ITU250013"],
+          prioridade: "normal",
+          dataEntrega: "10/04/2024",
+          fornecedorChip: "STMicroelectronics",
+        },
+      ];
+
+      // Funções Sidebar
+      const sidebar = document.querySelector(".sidebar");
+      const mainContent = document.querySelector(".main-content");
+
+      sidebar.addEventListener("mouseenter", () => {
+        sidebar.style.width = "240px";
+        mainContent.style.marginLeft = "240px";
+      });
+
+      sidebar.addEventListener("mouseleave", () => {
+        sidebar.style.width = "80px";
+        mainContent.style.marginLeft = "80px";
+      });
+
+      // Funções auxiliares
+      function getStatusBadgeClass(status) {
+        const classes = {
+          em_producao: "badge-warning",
+          concluido: "badge-success",
+          pendente: "badge-info",
+          cancelado: "badge-danger",
+          pausado: "badge-secondary",
+        };
+        return classes[status] || "badge-info";
+      }
+
+      function getStatusText(status) {
+        const textos = {
+          em_producao: "Em Produção",
+          concluido: "Concluído",
+          pendente: "Pendente",
+          cancelado: "Cancelado",
+          pausado: "Pausado",
+        };
+        return textos[status] || status;
+      }
+
+      function getProgressBarClass(status, percentual) {
+        if (status === "concluido") return "progress-success";
+        if (status === "cancelado") return "progress-danger";
+        if (status === "pausado") return "progress-info";
+
+        if (percentual >= 80) return "progress-success";
+        if (percentual >= 50) return "progress-warning";
+        if (percentual >= 20) return "progress-info";
+        return "progress-danger";
+      }
+
+      function getProgressColor(status, percentual) {
+        if (status === "concluido") return "#2ecc71";
+        if (status === "cancelado") return "#e74c3c";
+        if (status === "pausado") return "#3498db";
+
+        if (percentual >= 80) return "#2ecc71";
+        if (percentual >= 50) return "#f39c12";
+        if (percentual >= 20) return "#3498db";
+        return "#e74c3c";
+      }
+
+      // Renderizar tabela
+      function renderizarTabela(pedidos = pedidosData) {
+        const tbody = document.getElementById("tabelaPedidos");
+        tbody.innerHTML = "";
+
+        pedidos.forEach((pedido) => {
+          const ordensRestantes = pedido.ordensGeradas - pedido.ordens.length;
+          const progressoPercentual = Math.round(pedido.progressoPercentual);
+          const rowClass = pedido.prioridade === "alta" ? "high-priority" : "";
+
+          const row = document.createElement("tr");
+          if (rowClass) row.className = rowClass;
+
+          row.innerHTML = `
+            <td>
+              <div class="item-code">${pedido.codigoItem}</div>
+            </td>
+            <td class="product-description">
+              <div class="product-name">${pedido.descricaoCurta}</div>
+              <div class="product-details">
+                <div><strong>Cliente:</strong> ${pedido.cliente}</div>
+                <div><strong>Tipo:</strong> ${pedido.tipo}</div>
+                <div><strong>Previsão:</strong> ${pedido.dataEntrega}</div>
+              </div>
+            </td>
+            <td>
+              <div class="order-code" onclick="verDetalhesPedido('${
+                pedido.codigoPedido
+              }')">
+                ${pedido.codigoPedido}
+              </div>
+            </td>
+            <td>
+              <div style="font-weight: 600">${pedido.quantidade.toLocaleString()}</div>
+              <small class="text-muted">unidades</small>
+              <div class="ordens-count">
+                ${
+                  pedido.ordensGeradas
+                } ordens (${pedido.quantidadeComExtra.toLocaleString()} com extra)
+              </div>
+            </td>
+            <td>
+              <div class="ordens-container">
+                ${pedido.ordens
+                  .slice(0, 3)
+                  .map(
+                    (ordem) => `
+                  <span class="badge badge-primary" onclick="verOrdem('${ordem}')" title="${ordem}">
+                    ${ordem.substring(ordem.length - 3)}
+                  </span>
+                `
+                  )
+                  .join("")}
+                ${
+                  ordensRestantes > 0
+                    ? `
+                  <span class="badge badge-warning" style="cursor: pointer" onclick="verTodasOrdens('${pedido.codigoPedido}')" title="Ver todas as ordens">
+                    +${ordensRestantes} ordens
+                  </span>
+                `
+                    : ""
+                }
+              </div>
+            </td>
+            <td class="status-with-progress">
+              <div class="status-text">
+                <span class="badge ${getStatusBadgeClass(pedido.status)}">
+                  ${getStatusText(pedido.status)}
+                </span>
+                <small>${pedido.ordensConcluidas}/${
+            pedido.ordensGeradas
+          } ordens</small>
+              </div>
+              <div class="progress-container">
+                <div class="progress-label">
+                  <span>Progresso</span>
+                  <span>${progressoPercentual}%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill ${getProgressBarClass(
+                    pedido.status,
+                    progressoPercentual
+                  )}" 
+                       style="width: ${progressoPercentual}%">
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              ${
+                pedido.ultimaOrdem
+                  ? `
+                <div>${pedido.ultimaOrdem}</div>
+                <small class="text-muted">${pedido.dataUltimaOrdem}</small>
+              `
+                  : `
+                <div style="color: var(--text-muted)">Nenhuma</div>
+                <small class="text-muted">${pedido.dataUltimaOrdem}</small>
+              `
+              }
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.25rem;">
+                ${
+                  pedido.status === "em_producao" ||
+                  pedido.status === "pendente"
+                    ? `
+                  <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem;" 
+                          onclick="gerarNovaOrdemItem('${pedido.codigoItem}', '${pedido.codigoPedido}')" title="Gerar nova ordem">
+                    <i class="fas fa-plus"></i>
+                  </button>
+                `
+                    : ""
+                }
+                <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem;" 
+                        onclick="verDetalhesItem('${
+                          pedido.codigoItem
+                        }')" title="Ver detalhes do item">
+                  <i class="fas fa-eye"></i>
+                </button>
+                ${
+                  pedido.prioridade === "alta"
+                    ? `
+                  <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; color: var(--warning);" 
+                          onclick="alterarPrioridade(${pedido.id}, 'normal')" title="Prioridade Alta - Clique para diminuir">
+                    <i class="fas fa-flag"></i>
+                  </button>
+                `
+                    : `
+                  <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; color: var(--text-muted);" 
+                          onclick="alterarPrioridade(${pedido.id}, 'alta')" title="Prioridade Normal - Clique para aumentar">
+                    <i class="fas fa-flag"></i>
+                  </button>
+                `
+                }
+              </div>
+            </td>
+          `;
+
+          tbody.appendChild(row);
+        });
+      }
+
+      // Busca
+      document
+        .getElementById("btnBuscar")
+        .addEventListener("click", function () {
+          const codigoItem = document
+            .getElementById("codigoItem")
+            .value.toLowerCase();
+          const codigoPedido = document
+            .getElementById("codigoPedido")
+            .value.toLowerCase();
+          const status = document.getElementById("statusSelect").value;
+          const cliente = document.getElementById("clienteSelect").value;
+
+          const resultados = pedidosData.filter((pedido) => {
+            const matchItem =
+              !codigoItem ||
+              pedido.codigoItem.toLowerCase().includes(codigoItem);
+            const matchPedido =
+              !codigoPedido ||
+              pedido.codigoPedido.toLowerCase().includes(codigoPedido);
+            const matchStatus = !status || pedido.status === status;
+            const matchCliente =
+              !cliente ||
+              pedido.cliente.toLowerCase().includes(cliente.toLowerCase());
+
+            return matchItem && matchPedido && matchStatus && matchCliente;
+          });
+
+          renderizarTabela(resultados);
+        });
+
+      // Limpar busca
+      document
+        .getElementById("btnLimpar")
+        .addEventListener("click", function () {
+          document.getElementById("codigoItem").value = "";
+          document.getElementById("codigoPedido").value = "";
+          document.getElementById("statusSelect").value = "";
+          document.getElementById("clienteSelect").value = "";
+          renderizarTabela();
+        });
+
+      // Ver detalhes do item
+      function verDetalhesItem(codigoItem) {
+        const pedido = pedidosData.find((p) => p.codigoItem === codigoItem);
+        if (!pedido) {
+          alert("Item não encontrado!");
+          return;
+        }
+
+        const modalBody = document.getElementById("modalItemBody");
+        modalBody.innerHTML = `
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div>
+              <h4 style="color: var(--text-muted); margin-bottom: 0.5rem;">Informações do Item</h4>
+              <div style="background: var(--panel-hover); padding: 1rem; border-radius: 8px;">
+                <div style="margin-bottom: 0.75rem;">
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">Código</div>
+                  <div style="font-size: 1.25rem; font-weight: 600; color: var(--primary);">${
+                    pedido.codigoItem
+                  }</div>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">Descrição</div>
+                  <div style="font-size: 1rem; font-weight: 500;">${
+                    pedido.descricao
+                  }</div>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">Cliente</div>
+                  <div style="font-size: 1rem; font-weight: 500;">${
+                    pedido.cliente
+                  }</div>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">Tipo</div>
+                  <div style="font-size: 1rem; font-weight: 500;">${
+                    pedido.tipo
+                  }</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 style="color: var(--text-muted); margin-bottom: 0.5rem;">Especificações Técnicas</h4>
+              <div style="background: var(--panel-hover); padding: 1rem; border-radius: 8px;">
+                <div style="margin-bottom: 0.75rem;">
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">Fornecedor do Chip</div>
+                  <div style="font-size: 1rem; font-weight: 500;">${
+                    pedido.fornecedorChip
+                  }</div>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">Especificações</div>
+                  <div style="font-size: 0.9rem;">${pedido.especificacoes}</div>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">Data de Entrega Prevista</div>
+                  <div style="font-size: 1rem; font-weight: 500;">${
+                    pedido.dataEntrega
+                  }</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h4 style="color: var(--text-muted); margin-bottom: 0.5rem;">Status do Pedido</h4>
+            <div style="background: var(--panel-hover); padding: 1rem; border-radius: 8px;">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div>
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">Pedido</div>
+                  <div style="font-size: 1rem; font-weight: 500;">${
+                    pedido.codigoPedido
+                  }</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">Quantidade Total</div>
+                  <div style="font-size: 1rem; font-weight: 500;">${pedido.quantidade.toLocaleString()} unidades</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">Ordens Geradas</div>
+                  <div style="font-size: 1rem; font-weight: 500;">${
+                    pedido.ordensGeradas
+                  } ordens</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">Progresso</div>
+                  <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="flex: 1;">
+                      <div class="progress-bar">
+                        <div class="progress-fill ${getProgressBarClass(
+                          pedido.status,
+                          pedido.progressoPercentual
+                        )}" 
+                             style="width: ${
+                               pedido.progressoPercentual
+                             }%"></div>
+                      </div>
+                    </div>
+                    <div style="font-weight: 600; color: ${getProgressColor(
+                      pedido.status,
+                      pedido.progressoPercentual
+                    )}">
+                      ${Math.round(pedido.progressoPercentual)}%
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+            <button class="btn btn-primary" onclick="verDetalhesPedido('${
+              pedido.codigoPedido
+            }')">
+              <i class="fas fa-external-link-alt"></i>
+              Ver Pedido Completo
+            </button>
+            <button class="btn btn-secondary" onclick="verRelatorioItem('${
+              pedido.codigoItem
+            }')">
+              <i class="fas fa-chart-line"></i>
+              Ver Relatório
+            </button>
+          </div>
+        `;
+
+        document.getElementById("modalItem").style.display = "flex";
+      }
+
+      // Fechar modal
+      function fecharModal() {
+        document.getElementById("modalItem").style.display = "none";
+      }
+
+      // Fechar modal ao clicar fora
+      document
+        .getElementById("modalItem")
+        .addEventListener("click", function (e) {
+          if (e.target === this) {
+            fecharModal();
+          }
+        });
+
+      // Funções de ação
+      function novoPedido() {
+        alert("Funcionalidade: Criar novo pedido\n\nEm desenvolvimento...");
+      }
+
+      function exportarDados() {
+        alert(
+          'Exportando dados...\nArquivo "ordens_itens.csv" gerado com sucesso!'
+        );
+      }
+
+      function verDetalhesPedido(codigoPedido) {
+        alert(
+          `Visualizando pedido: ${codigoPedido}\n\nFuncionalidade em desenvolvimento...`
+        );
+      }
+
+      function verOrdem(codigoOrdem) {
+        alert(
+          `Visualizando ordem: ${codigoOrdem}\n\nFuncionalidade em desenvolvimento...`
+        );
+      }
+
+      function verTodasOrdens(codigoPedido) {
+        alert(
+          `Visualizando todas as ordens do pedido: ${codigoPedido}\n\nFuncionalidade em desenvolvimento...`
+        );
+      }
+
+      function gerarNovaOrdemItem(codigoItem, codigoPedido) {
+        const pedido = pedidosData.find(
+          (p) => p.codigoItem === codigoItem && p.codigoPedido === codigoPedido
+        );
+        if (!pedido) {
+          alert("Pedido não encontrado!");
+          return;
+        }
+
+        // Simular geração de nova ordem
+        const novaOrdemNum = pedido.ordensGeradas + 1;
+        const novaOrdem =
+          codigoPedido.replace(/\d+$/, "") +
+          novaOrdemNum.toString().padStart(3, "0");
+
+        pedido.ordensGeradas++;
+        pedido.ordens.push(novaOrdem);
+
+        alert(
+          `Nova ordem gerada!\nPedido: ${codigoPedido}\nNova Ordem: ${novaOrdem}\n\nQuantidade: 12.000 unidades`
+        );
+
+        // Atualizar tabela
+        renderizarTabela();
+      }
+
+      function alterarPrioridade(id, novaPrioridade) {
+        const pedido = pedidosData.find((p) => p.id === id);
+        if (pedido) {
+          pedido.prioridade = novaPrioridade;
+          renderizarTabela();
+          alert(
+            `Prioridade do pedido ${pedido.codigoPedido} alterada para: ${novaPrioridade}`
+          );
+        }
+      }
+
+      function verRelatorioItem(codigoItem) {
+        alert(
+          `Gerando relatório para o item: ${codigoItem}\n\nFuncionalidade em desenvolvimento...`
+        );
+      }
+
+      // Inicializar tabela ao carregar
+      document.addEventListener("DOMContentLoaded", function () {
+        renderizarTabela();
+
+        // Animar barras de progresso
+        setTimeout(() => {
+          document.querySelectorAll(".progress-fill").forEach((fill) => {
+            const width = fill.style.width;
+            fill.style.width = "0";
+            setTimeout(() => {
+              fill.style.width = width;
+            }, 100);
+          });
+        }, 500);
+      });
+    </script>
+  </body>
+</html>

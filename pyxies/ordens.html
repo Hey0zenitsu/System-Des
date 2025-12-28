@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ordens de Produção — Sistema Industrial</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      :root {
+        --bg: #0a0f1c;
+        --panel: #0f172a;
+        --panel-soft: #111c33;
+        --sidebar: #020617;
+        --primary: #6366f1;
+        --good: #22c55e;
+        --bad: #ef4444;
+        --warn: #f59e0b;
+        --muted: #9ca3af;
+        --accent: #6b7aff;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: #fff;
+        font-family: Inter, system-ui, sans-serif;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        width: 250px;
+        background: var(--sidebar);
+        position: fixed;
+        inset: 0 auto 0 0;
+        padding: 1.5rem 1rem;
+      }
+      .sidebar h6 {
+        color: #e5e7eb;
+        margin-bottom: 1.4rem;
+      }
+      .sidebar a {
+        display: flex;
+        gap: 0.7rem;
+        align-items: center;
+        padding: 0.6rem 0.8rem;
+        margin-bottom: 0.4rem;
+        border-radius: 0.6rem;
+        color: #c7d2fe;
+        text-decoration: none;
+      }
+      .sidebar a.active,
+      .sidebar a:hover {
+        background: rgba(99, 102, 241, 0.18);
+        color: #fff;
+      }
+
+      /* MAIN */
+      .main {
+        margin-left: 250px;
+        min-height: 100vh;
+      }
+
+      /* HEADER */
+      .header {
+        padding: 1.6rem 2rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        background: linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.02),
+          transparent
+        );
+      }
+
+      .breadcrumb-prod {
+        display: flex;
+        gap: 0.4rem;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .meta {
+        display: flex;
+        gap: 0.6rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .dot {
+        width: 4px;
+        height: 4px;
+        background: var(--muted);
+        border-radius: 50%;
+      }
+
+      /* CONTENT */
+      .content {
+        padding: 2rem;
+      }
+
+      /* CARDS */
+      .card {
+        background: var(--panel);
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      }
+
+      /* KPI */
+      .kpi {
+        background: var(--panel-soft);
+        border-radius: 1rem;
+        padding: 1.2rem;
+      }
+      .kpi .label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .kpi .value {
+        font-size: 1.6rem;
+        font-weight: 700;
+      }
+
+      /* TABLE */
+      .table-wrap {
+        background: var(--panel-soft);
+        border-radius: 1rem;
+        padding: 0.7rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      thead th {
+        background: rgba(99, 102, 241, 0.18);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        padding: 0.75rem;
+      }
+      tbody td {
+        padding: 0.7rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        font-size: 0.9rem;
+      }
+      tbody tr:hover {
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      /* FORM */
+      .form-control {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+      .form-control::placeholder {
+        color: var(--muted);
+      }
+      .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.15rem rgba(99, 102, 241, 0.35);
+      }
+
+      /* BADGES */
+      .badge-prod {
+        background: rgba(245, 158, 11, 0.25);
+        color: #fde68a;
+        font-weight: 600;
+      }
+      .badge-ok {
+        background: rgba(34, 197, 94, 0.25);
+        color: #bbf7d0;
+        font-weight: 600;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 992px) {
+        .main {
+          margin-left: 0;
+        }
+        .sidebar {
+          display: none;
+        }
+      }
+
+      /* FORCE WHITE TEXT */
+      body,
+      .main,
+      .content,
+      .card,
+      .card *,
+      .table-wrap,
+      .table-wrap *,
+      table,
+      table * {
+        color: #fff;
+      }
+      .text-muted,
+      .breadcrumb-prod,
+      .meta,
+      .kpi .label,
+      small {
+        color: var(--muted) !important;
+      }
+      .meta {
+        display: flex;
+        align-items: center; /* 🔥 isso resolve */
+        gap: 0.6rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+        line-height: 1;
+      }
+      .dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--muted);
+        display: inline-block;
+      }
+      .sidebar {
+        background: linear-gradient(
+          180deg,
+          #061226 0%,
+          rgba(2, 8, 23, 0.45) 100%
+        );
+        padding: 1rem;
+        border-radius: calc(var(--radius) + 4px);
+        box-shadow: var(--shadow);
+        height: 100vh;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      /* Logo */
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), #38bdf8);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        color: #031024;
+      }
+
+      /* Menu */
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        margin-top: 0.5rem;
+      }
+
+      .nav a {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem;
+        border-radius: 10px;
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: 0.2s ease;
+      }
+
+      .nav a:hover {
+        color: var(--text);
+        transform: translateX(4px);
+      }
+
+      .nav a.active {
+        background: linear-gradient(
+          90deg,
+          rgba(107, 122, 255, 0.12),
+          rgba(56, 189, 248, 0.03)
+        );
+        color: var(--text);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+      }
+
+      /* Rodapé da sidebar */
+      .sidebar-footer {
+        margin-top: auto;
+      }
+
+      .sidebar-footer button {
+        width: 100%;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        padding: 0.6rem;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .sidebar-footer button:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+    </style>
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">SI</div>
+        <div>
+          <div style="font-weight: 700">Sistema Industrial</div>
+          <div style="font-size: 0.85rem; color: var(--muted)">
+            Painel de Produção
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="dashboard.html" class="active">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+
+        <a href="op.html"> <i class="bi bi-gear"></i> Produção </a>
+
+        <a href="ordens.html"> <i class="bi bi-table"></i> Ordens </a>
+
+        <a href="relatorios.html">
+          <i class="bi bi-bar-chart"></i> Relatórios
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button><i class="bi bi-person-circle"></i> Usuário</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <!-- HEADER -->
+      <div class="header">
+        <div class="breadcrumb-prod">
+          <span>Sistema Industrial</span>
+          <i class="bi bi-chevron-right"></i>
+          <span>Produção</span>
+          <i class="bi bi-chevron-right"></i>
+          <strong>Ordens</strong>
+        </div>
+
+        <h4 class="mt-1">Pedido — Banco Sicoob</h4>
+
+        <div class="meta">
+          <span>500.000 cartões</span>
+          <span class="dot"></span>
+          <span>EMVDI</span>
+          <span class="dot"></span>
+          <span>Destino: Corte</span>
+        </div>
+      </div>
+
+      <!-- CONTENT -->
+      <main class="content">
+        <!-- KPIs -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <div class="kpi">
+              <div class="label">Produzido</div>
+              <div class="value" id="kTotal"></div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi">
+              <div class="label">Bons</div>
+              <div class="value text-success" id="kBons"></div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi">
+              <div class="label">Rejeitos</div>
+              <div class="value text-danger" id="kRej"></div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi">
+              <div class="label">Eficiência</div>
+              <div class="value" id="kEf"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABELA -->
+        <div class="card p-4 mb-4">
+          <h6 class="mb-3">Ordens de Produção</h6>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>OP</th>
+                  <th>Ordem</th>
+                  <th>Qtd</th>
+                  <th>Bons</th>
+                  <th>Rejeitos</th>
+                  <th>% Rejeito</th>
+                  <th>Progresso</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- GRÁFICO -->
+        <div class="card p-4">
+          <h6 class="mb-3">Bons x Rejeitos</h6>
+          <canvas id="grafico" height="120"></canvas>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const ordens = [
+        { op: "SIC2504351", ordem: 1, qtd: 12000, bons: 11500, rejeitos: 500 },
+        { op: "SIC2504352", ordem: 2, qtd: 12000, bons: 11820, rejeitos: 180 },
+      ];
+
+      let tb = 0,
+        tr = 0;
+      const tbody = document.getElementById("tbody");
+
+      ordens.forEach((o) => {
+        tb += o.bons;
+        tr += o.rejeitos;
+        const pr = ((o.rejeitos / o.qtd) * 100).toFixed(2);
+        const prog = (((o.bons + o.rejeitos) / o.qtd) * 100).toFixed(1);
+
+        tbody.innerHTML += `
+  <tr>
+    <td>${o.op}</td>
+    <td>${o.ordem}</td>
+    <td>${o.qtd.toLocaleString()}</td>
+    <td class="text-success fw-bold">${o.bons.toLocaleString()}</td>
+    <td class="text-danger fw-bold">${o.rejeitos.toLocaleString()}</td>
+    <td>${pr}%</td>
+    <td>
+      <div class="progress mb-1">
+        <div class="progress-bar bg-${
+          prog >= 100 ? "success" : "warning"
+        }" style="width:${prog}%"></div>
+      </div>
+      <small>${prog}%</small>
+    </td>
+    <td>
+      <span class="badge ${prog >= 100 ? "badge-ok" : "badge-prod"}">
+        ${prog >= 100 ? "Concluída" : "Em Produção"}
+      </span>
+    </td>
+  </tr>`;
+      });
+
+      kTotal.innerText = (tb + tr).toLocaleString();
+      kBons.innerText = tb.toLocaleString();
+      kRej.innerText = tr.toLocaleString();
+      kEf.innerText = ((tb / (tb + tr)) * 100).toFixed(2) + "%";
+
+      new Chart(grafico, {
+        type: "bar",
+        data: {
+          labels: ordens.map((o) => o.op),
+          datasets: [
+            { label: "Bons", data: ordens.map((o) => o.bons) },
+            { label: "Rejeitos", data: ordens.map((o) => o.rejeitos) },
+          ],
+        },
+        options: {
+          plugins: { legend: { labels: { color: "#fff" } } },
+          scales: {
+            x: { ticks: { color: "#9ca3af" } },
+            y: { ticks: { color: "#9ca3af" } },
+          },
+        },
+      });
+    </script>
+  </body>
+</html>

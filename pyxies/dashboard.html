@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OP Detalhada — Sistema Industrial</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      /* ===== THEME ===== */
+      :root {
+        --bg: #0a0f1c;
+        --panel: #0f172a;
+        --panel-soft: #111c33;
+        --sidebar: #020617;
+        --primary: #6366f1;
+        --good: #22c55e;
+        --bad: #ef4444;
+        --warn: #f59e0b;
+        --muted: #9ca3af;
+      }
+
+      /* ===== BASE ===== */
+      body {
+        margin: 0;
+        background: var(--bg);
+        font-family: Inter, system-ui, sans-serif;
+        color: #fff;
+      }
+
+      /* força texto branco */
+      body,
+      .main,
+      .content,
+      .card,
+      .card * {
+        color: #fff;
+      }
+
+      /* ===== SIDEBAR ===== */
+      .sidebar {
+        width: 250px;
+        background: var(--sidebar);
+        position: fixed;
+        inset: 0 auto 0 0;
+        padding: 1.5rem 1rem;
+      }
+      .sidebar h6 {
+        color: #e5e7eb;
+        margin-bottom: 1.4rem;
+      }
+      .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.6rem 0.8rem;
+        margin-bottom: 0.4rem;
+        border-radius: 0.6rem;
+        color: #c7d2fe;
+        text-decoration: none;
+      }
+      .sidebar a:hover,
+      .sidebar a.active {
+        background: rgba(99, 102, 241, 0.18);
+        color: #fff;
+      }
+
+      /* ===== MAIN ===== */
+      .main {
+        margin-left: 250px;
+        min-height: 100vh;
+      }
+
+      /* ===== HEADER ===== */
+      .header {
+        padding: 1.6rem 2rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        background: linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.02),
+          transparent
+        );
+      }
+
+      .breadcrumb-prod {
+        display: flex;
+        gap: 0.4rem;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .meta {
+        display: flex;
+        gap: 0.6rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+
+      /* ===== CONTENT ===== */
+      .content {
+        padding: 2rem;
+      }
+
+      /* ===== CARDS ===== */
+      .card {
+        background: var(--panel);
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      }
+
+      h4,
+      h5,
+      h6 {
+        font-weight: 600;
+      }
+      h4 {
+        padding: 5px;
+      }
+      /* ===== KPI ===== */
+      .kpi {
+        background: var(--panel-soft);
+        border-radius: 1rem;
+        padding: 1.2rem;
+      }
+      .kpi .label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .kpi .value {
+        font-size: 1.6rem;
+        font-weight: 700;
+      }
+
+      /* ===== TABLE (COMPACTA) ===== */
+      .table-wrap {
+        background: var(--panel-soft);
+        border-radius: 1rem;
+        padding: 0.5rem;
+      }
+
+      .table-wrap table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .table-wrap thead th {
+        background: rgba(99, 102, 241, 0.18);
+        font-size: 0.55rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.4rem;
+      }
+
+      .table-wrap tbody td {
+        font-size: 0.7rem;
+        padding: 0.4rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .table-wrap tbody tr {
+        line-height: 1.15;
+        transition: background 0.15s;
+      }
+
+      .table-wrap tbody tr:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .table-wrap tfoot td {
+        font-size: 0.75rem;
+        padding: 0.45rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      /* ===== STATUS ===== */
+      .val-good {
+        color: var(--good);
+        font-weight: 700;
+      }
+      .val-bad {
+        color: var(--bad);
+        font-weight: 700;
+      }
+      .val-normal {
+        font-weight: 700;
+      }
+
+      /* ===== FORM ===== */
+      .form-control,
+      .form-select {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+      .form-control:focus,
+      .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.15rem rgba(99, 102, 241, 0.35);
+      }
+
+      /* ===== RESPONSIVE ===== */
+      @media (max-width: 992px) {
+        .main {
+          margin-left: 0;
+        }
+        .sidebar {
+          display: none;
+        }
+      }
+      /* ===== SIDE PANEL PREMIUM ===== */
+      .side-panel {
+        background: linear-gradient(
+            180deg,
+            rgba(99, 102, 241, 0.12),
+            transparent 35%
+          ),
+          var(--panel-soft);
+        border-radius: 1.2rem;
+        padding: 1.2rem;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+          0 12px 30px rgba(0, 0, 0, 0.45);
+        font-size: 0.75rem;
+      }
+
+      /* título do painel */
+      .side-panel .side-title {
+        font-size: 0.65rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #c7d2fe;
+        margin-bottom: 0.6rem;
+      }
+
+      /* input */
+      .side-panel .form-control {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 0.6rem;
+        padding: 0.45rem 0.55rem;
+        font-size: 0.7rem;
+      }
+
+      .side-panel .form-control:focus {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.12rem rgba(99, 102, 241, 0.35);
+      }
+
+      /* placeholder */
+      .side-panel ::placeholder {
+        color: #94a3b8;
+      }
+
+      /* bloco de info */
+      .mini-info {
+        background: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.06),
+            transparent
+          ),
+          rgba(255, 255, 255, 0.04);
+        border-radius: 0.8rem;
+        padding: 0.6rem 0.7rem;
+        font-size: 0.68rem;
+        line-height: 1.45;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      }
+
+      .mini-info span {
+        color: #9ca3af;
+      }
+
+      /* BOTÕES */
+      .side-panel .btn {
+        font-size: 0.7rem;
+        padding: 0.45rem;
+        border-radius: 0.6rem;
+      }
+
+      .side-panel .btn i {
+        margin-right: 0.35rem;
+      }
+
+      /* botão principal */
+      .side-panel .btn-primary {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+      }
+
+      /* hover */
+      .side-panel .btn:hover {
+        transform: translateY(-1px);
+        transition: 0.15s ease;
+      }
+      .chart-container {
+        position: relative;
+        width: 100%;
+        height: 220px;
+      }
+
+      @media (max-width: 1200px) {
+        .chart-container {
+          height: 200px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .chart-container {
+          height: 180px;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .chart-container {
+          height: 160px;
+        }
+      }
+
+      /* ===== PADRÃO GLOBAL — BOTÕES DO SIDE PANEL ===== */
+      .side-panel .btn {
+        background: transparent;
+        color: #e5e7eb;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        font-size: 0.7rem;
+        padding: 0.45rem;
+        border-radius: 0.6rem;
+        transition: background 0.15s ease, color 0.15s ease,
+          transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .side-panel .btn i {
+        color: inherit;
+      }
+
+      /* HOVER (NUNCA BRANCO) */
+      .side-panel .btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        border-color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      }
+
+      /* ACTIVE */
+      .side-panel .btn:active {
+        transform: translateY(0);
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+      }
+
+      /* BOTÃO PRINCIPAL */
+      .side-panel .btn-primary {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        color: #fff;
+      }
+
+      .side-panel .btn-primary:hover {
+        background: linear-gradient(135deg, #7c7ff5, #6366f1);
+      }
+
+      /* VARIAÇÕES */
+      .side-panel .btn-outline-info {
+        border-color: rgba(56, 189, 248, 0.5);
+        color: #7dd3fc;
+      }
+
+      .side-panel .btn-outline-info:hover {
+        background: rgba(56, 189, 248, 0.15);
+        color: #e0f2fe;
+      }
+
+      .side-panel .btn-outline-warning {
+        border-color: rgba(245, 158, 11, 0.5);
+        color: #fde68a;
+      }
+
+      .side-panel .btn-outline-warning:hover {
+        background: rgba(245, 158, 11, 0.15);
+        color: #fff7ed;
+      }
+
+      .side-panel .btn-outline-light {
+        border-color: rgba(255, 255, 255, 0.35);
+        color: #e5e7eb;
+      }
+      .meta {
+        display: flex;
+        align-items: center; /* 🔥 isso resolve */
+        gap: 0.6rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+        line-height: 1;
+      }
+      .dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--muted);
+        display: inline-block;
+      }
+      /* ===== SEARCH HEADER ===== */
+      .header-search {
+        position: relative;
+        max-width: 420px;
+      }
+
+      .header-search i {
+        position: absolute;
+        top: 50%;
+        left: 12px;
+        transform: translateY(-50%);
+        font-size: 0.85rem;
+        color: #9ca3af;
+        pointer-events: none;
+      }
+
+      .header-search .form-control {
+        padding: 0.55rem 0.6rem 0.55rem 2.2rem;
+        font-size: 0.75rem;
+        border-radius: 0.8rem;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+      }
+
+      .header-search .form-control:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.15rem rgba(99, 102, 241, 0.35);
+      }
+
+      /* mobile */
+      @media (max-width: 768px) {
+        .header-search {
+          max-width: 100%;
+        }
+      }
+      .header-search {
+        margin-left: auto;
+      }
+
+      /* ===== SEARCH HEADER ===== */
+      .header-search {
+        position: relative;
+        max-width: 420px;
+        width: 100%;
+        margin-left: auto;
+      }
+
+      .header-search i {
+        position: absolute;
+        top: 50%;
+        left: 12px;
+        transform: translateY(-50%);
+        font-size: 0.85rem;
+        color: #9ca3af;
+        pointer-events: none;
+      }
+
+      .header-search .form-control {
+        padding: 0.55rem 0.6rem 0.55rem 2.2rem;
+        font-size: 0.75rem;
+        border-radius: 0.8rem;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+      }
+
+      .header-search .form-control:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.15rem rgba(99, 102, 241, 0.35);
+      }
+
+      @media (max-width: 768px) {
+        .header-search {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <h6>Sistema Industrial</h6>
+      <a href="dashboard.html" class="active"
+        ><i class="bi bi-speedometer2" class="active"></i>Dashboard</a
+      >
+      <a href="op.html"><i class="bi bi-gear"></i>Produção</a>
+      <a href="ordens.html"><i class="bi bi-table"></i>Ordens</a>
+      <a href="relatiorios.html"><i class="bi bi-bar-chart"></i>Relatórios</a>
+    </nav>
+
+    <div class="main">
+      <!-- HEADER -->
+      <div class="header">
+        <div
+          class="d-flex justify-content-between align-items-center flex-wrap gap-3"
+        >
+          <!-- ESQUERDA -->
+          <div>
+            <div class="breadcrumb-prod">
+              <span>Sistema Industrial</span>
+              <i class="bi bi-chevron-right"></i>
+              <span>Produção</span>
+              <i class="bi bi-chevron-right"></i>
+              <strong>OP Detalhada</strong>
+            </div>
+
+            <h4 class="mt-1 mb-1">OP — SIC2504351</h4>
+
+            <div class="meta">
+              <span>Banco Sicoob</span>
+              <span class="dot"></span>
+              <span>500.000 cartões</span>
+              <span class="dot"></span>
+              <span>Status: Em Produção</span>
+            </div>
+          </div>
+
+          <!-- DIREITA (SEARCH) -->
+          <div class="header-search">
+            <i class="bi bi-search"></i>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Pesquisar OP, setor, lote..."
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENT -->
+      <main class="content">
+        <!-- KPIs -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <div class="kpi">
+              <div class="label">Produção</div>
+              <div class="value">12.000</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi">
+              <div class="label">Bons</div>
+              <div class="value text-success">11.500</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi">
+              <div class="label">Rejeitos</div>
+              <div class="value text-danger">476</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi">
+              <div class="label">Eficiência</div>
+              <div class="value">96,03%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-4 mb-4">
+          <h6 class="mb-3">Resumo por Setor</h6>
+
+          <div class="row g-3">
+            <!-- TABELA -->
+            <div class="col-md-8">
+              <div class="table-wrap h-100">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Setor</th>
+                      <th>Bons</th>
+                      <th>Rejeitos</th>
+                      <th>Saldo</th>
+                      <th>Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-setores"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- ÁREA LATERAL -->
+            <div class="col-md-4">
+              <div class="side-panel">
+                <div class="side-title">Controle da OP</div>
+
+                <input
+                  type="text"
+                  class="form-control mb-3"
+                  placeholder="Código da OP ou Lote"
+                />
+
+                <div class="mini-info mb-3">
+                  <div>
+                    Status: <strong class="text-warning">Em Produção</strong>
+                  </div>
+                  <div>Setor: <strong>Montagem</strong></div>
+                </div>
+
+                <div class="mt-auto">
+                  <button class="btn btn-primary w-100 mb-2">
+                    <i class="bi bi-box-seam"></i> Fechar OP
+                  </button>
+
+                  <button class="btn btn-outline-light w-100 mb-2">
+                    <i class="bi bi-printer"></i> Imprimir OP
+                  </button>
+
+                  <button class="btn btn-outline-info w-100 mb-2">
+                    <i class="bi bi-eye"></i> Visualizar OP
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GRÁFICOS -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card p-4">
+              <h6>Produção Geral</h6>
+              <div class="chart-container">
+                <canvas id="producaoGeralChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card p-4">
+              <h6>Rejeitos por Tipo</h6>
+              <div class="chart-container">
+                <canvas id="rejeitoChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const CARTELA = 24;
+
+      const setores = [
+        { nome: "Almoxarifado", inicial_cartelas: 500, fechado: false },
+        { nome: "Offset", rejeitos_cartelas: 2, fechado: false },
+        { nome: "Serigrafia – Frente", rejeitos_cartelas: 12, fechado: true },
+        { nome: "Serigrafia – Verso", rejeitos_cartelas: 1, fechado: true },
+        { nome: "Montagem", rejeitos_cartelas: 2, fechado: false },
+        { nome: "Laminação", rejeitos_cartelas: 3, fechado: false },
+        { nome: "Corte", isCorte: true, rejeitos_unidades: 50, fechado: true },
+        { nome: "Seleção", rejeitos_unidades: 20, fechado: true },
+      ];
+
+      let cartelas = 0,
+        unidades = 0;
+      let totalB = 0,
+        totalR = 0,
+        totalS = 0;
+
+      const tbody = document.getElementById("tbody-setores");
+
+      setores.forEach((s, i) => {
+        if (i === 0) cartelas = s.inicial_cartelas;
+
+        const reje = s.rejeitos_cartelas ?? s.rejeitos_unidades ?? 0;
+        let bons, saldo;
+
+        if (!s.isCorte) {
+          bons = cartelas;
+          saldo = cartelas - reje;
+          totalB += bons * CARTELA;
+          totalR += reje * CARTELA;
+          totalS += saldo * CARTELA;
+          cartelas = saldo;
+        } else {
+          unidades = cartelas * CARTELA;
+          bons = unidades;
+          saldo = unidades - reje;
+          totalB += bons;
+          totalR += reje;
+          totalS += saldo;
+        }
+
+        tbody.innerHTML += `
+    <tr>
+      <td>${s.nome}</td>
+      <td class="val-normal">${bons}</td>
+      <td class="val-bad">${reje}</td>
+      <td class="val-good">${saldo}</td>
+      <td>
+        <button class="btn btn-sm btn-outline-warning" ${
+          !s.fechado ? "disabled" : ""
+        }>
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+      </td>
+    </tr>`;
+      });
+
+      /* ===== GRÁFICOS RESPONSIVOS (FINAL) ===== */
+      const producaoCtx = document.getElementById("producaoGeralChart");
+      const rejeitoCtx = document.getElementById("rejeitoChart");
+
+      const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "72%",
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              color: "#cbd5f5",
+              font: { size: 10 },
+              boxWidth: 10,
+              padding: 12,
+            },
+          },
+        },
+      };
+
+      new Chart(producaoCtx, {
+        type: "doughnut",
+        data: {
+          labels: ["Produzido", "Restante"],
+          datasets: [
+            {
+              data: [223566, 276434],
+              backgroundColor: ["#22c55e", "#334155"],
+              borderWidth: 0,
+            },
+          ],
+        },
+        options: chartOptions,
+      });
+
+      new Chart(rejeitoCtx, {
+        type: "doughnut",
+        data: {
+          labels: ["Risco", "Mancha"],
+          datasets: [
+            {
+              data: [276, 200],
+              backgroundColor: ["#ef4444", "#f97316"],
+              borderWidth: 0,
+            },
+          ],
+        },
+        options: chartOptions,
+      });
+    </script>
+  </body>
+</html>
